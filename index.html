@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smear Grid · Minz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* 品牌色：跟 Pattern Tool 同一套（米白 shell、深藏青 ink、寶藍點綴） */
+  --bg: #ffffff;
+  --panel: #f9f5f2;
+  --border: #e5ddd2;
+  --text: #0a1a2b;
+  --muted: #5f6b78;
+  --accent: #1b52dd;
+  --accent-soft: #e7eefc;
+  --stage: #ece6de;
+  --danger: #d6412b;
+}
+
+body {
+  background: var(--panel);
+  color: var(--text);
+  font-family: 'Bricolage Grotesque', 'Noto Sans TC', 'PingFang TC', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ─── PANELS ─── */
+.panel {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+#left-panel { width: 236px; min-width: 236px; border-right: 1px solid var(--border); }
+#right-panel { width: 290px; min-width: 290px; border-left: 1px solid var(--border); }
+
+.panel-header { padding: 18px 16px 12px; border-bottom: 1px solid var(--border); }
+.panel-header .brand { display: inline-flex; color: var(--text); margin-bottom: 14px; transition: color .15s; }
+.panel-header .brand:hover { color: var(--accent); }
+.panel-header .brand svg { height: 26px; width: auto; fill: currentColor; display: block; }
+.panel-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+.panel-header h1 span { color: var(--accent); }
+.panel-header p { font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: .05em; }
+
+.section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.section-label small { font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.hint { font-size: 10.5px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+.hint b { color: var(--text); font-weight: 600; }
+
+/* ─── CONTROLS ─── */
+.btn {
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  border-radius: 8px; padding: 8px 10px; cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #1645bd; color: #fff; }
+.btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+.btn-row { display: flex; gap: 6px; }
+.btn-row .btn { flex: 1; }
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.btn-grid .btn { padding: 7px 4px; font-size: 11px; }
+
+.field { margin-top: 10px; }
+.field:first-child { margin-top: 0; }
+.field-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.field-head output { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+
+input[type=range] { width: 100%; accent-color: var(--accent); height: 18px; }
+input[type=color] {
+  -webkit-appearance: none; appearance: none; width: 40px; height: 24px;
+  border: 1px solid var(--border); border-radius: 6px; background: none; cursor: pointer; padding: 2px;
+}
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: none; border-radius: 4px; }
+input[type=number], select, textarea {
+  font-family: inherit; font-size: 12px; color: var(--text);
+  border: 1px solid var(--border); background: var(--bg); border-radius: 6px; padding: 6px 8px;
+  outline: none; transition: border-color .15s;
+}
+input[type=number]:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select { width: 100%; cursor: pointer; }
+textarea { width: 100%; resize: vertical; min-height: 54px; line-height: 1.4; user-select: text; font-family: 'Noto Sans TC', 'Bricolage Grotesque', sans-serif; }
+.size-inputs { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.size-inputs input { width: 58px; }
+.size-inputs .btn { white-space: nowrap; }
+
+.seg { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.seg button {
+  flex: 1; font-family: inherit; font-size: 11px; border: none; background: none; color: var(--muted);
+  padding: 6px 4px; cursor: pointer; transition: background .15s, color .15s;
+}
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* ─── STAGE ─── */
+#stage {
+  flex: 1; position: relative; background: var(--stage); overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background-image: radial-gradient(circle, #d9d0c4 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+#canvas { box-shadow: 0 1px 2px rgba(10,26,43,.08), 0 12px 40px rgba(10,26,43,.12); display: block; }
+#mode-badge {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff; font-size: 11.5px; padding: 7px 14px; border-radius: 999px;
+  opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; letter-spacing: .02em;
+}
+#mode-badge.show { opacity: 1; }
+#stage-foot {
+  position: absolute; bottom: 12px; left: 0; right: 0; text-align: center;
+  font-size: 10.5px; color: var(--muted); pointer-events: none; letter-spacing: .03em;
+}
+
+#save-status { font-size: 10.5px; color: var(--muted); margin-top: 8px; }
+.brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.brand-row .brand { margin-bottom: 0 !important; }
+.home-link { font-size: 11px; color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: 999px; padding: 4px 9px; transition: color .15s, border-color .15s; }
+.home-link:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ─── Type Pile 專用 ─── */
+#left-panel { width: 248px; min-width: 248px; }
+#right-panel { width: 272px; min-width: 272px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; border-color: var(--border); color: var(--muted); background: var(--bg); }
+.btn.rec { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn:focus-visible, .seg button:focus-visible, .preset:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.link { border: none; background: none; color: var(--accent); font: inherit; font-size: 11px; cursor: pointer; padding: 0; }
+.link:hover { text-decoration: underline; }
+input[type=text].txt { width: 100%; font-family: 'Noto Sans TC', 'Bricolage Grotesque', sans-serif; font-size: 13px; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 8px; outline: none; user-select: text; }
+input[type=text].txt:focus { border-color: var(--accent); }
+.field-head small { color: var(--muted); }
+
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; cursor: pointer; }
+.switch input { appearance: none; -webkit-appearance: none; width: 34px; height: 20px; border-radius: 999px; background: var(--border); position: relative; cursor: pointer; transition: background .15s; flex-shrink: 0; }
+.switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(14px); }
+.switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch + .switch, .row + .switch { margin-top: 10px; }
+
+.presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.preset { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; position: relative; overflow: hidden; padding: 0; }
+.preset.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+.preset i { position: absolute; left: 14%; right: 14%; height: 24%; border-radius: 999px; }
+.preset i:first-child { top: 22%; transform: rotate(-8deg); }
+.preset i:last-child { top: 54%; transform: rotate(6deg); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.chips input[type=color] { width: 26px; height: 26px; }
+.chip-btn { width: 26px; height: 26px; border: 1px dashed var(--border); border-radius: 6px; background: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; }
+.chip-btn:hover { color: var(--accent); border-color: var(--accent); }
+.chip-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+#size-bar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 2; }
+#size-bar .seg button { padding: 6px 10px; white-space: nowrap; }
+/* 畫布區變窄時：按鈕縮小；還是放不下就在原地橫向捲動，不會被切掉 */
+#size-bar { max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; border-radius: 8px; }
+#size-bar::-webkit-scrollbar { display: none; }
+@media (max-width: 1180px) { #size-bar .seg button { padding: 5px 7px; font-size: 10.5px; } }
+@media (max-width: 1000px) { #size-bar { top: 10px; } #size-bar .seg button { padding: 5px 5px; font-size: 10px; } }
+#canvas { touch-action: none; }
+#stage-msg { position: absolute; inset: 0; display: none; place-items: center; text-align: center; font-size: 13px; color: var(--muted); padding: 40px; line-height: 1.8; }
+#stage.error #stage-msg { display: grid; }
+#stage.error #canvas, #stage.error #size-bar { display: none; }
+#stage-foot kbd { font-family: inherit; font-size: 10px; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; background: var(--bg); }
+.empty { font-size: 11px; color: var(--muted); line-height: 1.75; border: 1px dashed var(--border); border-radius: 8px; padding: 12px; }
+.hidden { display: none !important; }
+
+/* ─── Smear Grid 專用 ─── */
+#stage-bar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; gap: 6px; max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+#stage-bar::-webkit-scrollbar { display: none; }
+#stage-bar .seg button { padding: 6px 10px; white-space: nowrap; }
+#stage-bar .btn { padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+@media (max-width: 1180px) { #stage-bar .seg button, #stage-bar .btn { padding: 5px 6px; font-size: 10.5px; } }
+#canvas { cursor: crosshair; touch-action: none; }
+#canvas.transparent { background-color: #fff; background-image: linear-gradient(45deg, #e6e1da 25%, transparent 25%), linear-gradient(-45deg, #e6e1da 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e6e1da 75%), linear-gradient(-45deg, transparent 75%, #e6e1da 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+#upload-note { font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+#upload-note.err { color: var(--danger); }
+#words { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; min-height: 96px; }
+.dir-seg button { font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+#sel-body input[type=text] { width: 100%; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; outline: none; user-select: text; }
+#sel-body input[type=text]:focus { border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ─── LEFT：圖片、格子、拖影 ─── -->
+<aside class="panel" id="left-panel">
+  <div class="panel-header">
+    <div class="brand-row"><a class="brand" href="https://itsminz.com" target="_blank" rel="noopener" title="itsminz.com"><svg viewBox="0 0 126.49 45.08" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minz"><g><path d="M56.11,31.88s.24-.15.15-.46c-.08-.27-.42-.19-.53-.23-.12-.04-.53-.29-.61-.3-.18-.04-.43.04-.61,0-.08-.02-.43-.27-.53-.38l-.3-.91c.07-.19.33-.05.46,0,.26.1.53.42.69.38.14-.22.41-.49.53-.69.04-.07.11-.39.15-.46.2-.31.61-.37.46-.91-.02-.07-.23-.2-.3-.3-.43-.63-.6-.7-1.14-1.14-.62-.5-.51-.87-.84-1.45-.1-.17-.83-.85-.23-.84l1.07.91,1.45-1.6c.14-.49-.17-.53-.3-.76-.04-.07.03-.2,0-.23-.03-.03-.16.04-.23,0-.21-.12-.53-.57-.76-.76-.85-.71-2.49-2.15-3.51-2.44-.16-.05-.43-.55-.71-.88-.07-.07-.14-.13-.2-.2-.03-.02-.05-.05-.08-.06h.02c-.08-.1-.16-.19-.24-.27-.21-.23-.38-.48-.54-.74-.32-.52-.59-1.08-1-1.53-.15-.18-.27-.37-.37-.58-.02,0-.05,0-.07,0-.21-.19-.39-.43-.61-.61-.7-.58-1.55-1.08-2.29-1.52-1.04-.62-2.5-.97-3.66-1.22-.58-.13-1.4-.24-1.98-.3-2.04-.21-3.72-.19-5.79-.3-1.13-.07-2.55-.52-3.66-.15h-.15c-.86-.68-1.89-.04-2.9-.15-1.41-.15-2.76,0-4.12-.15-.89-.09-1.91.07-2.82,0v.3c-1.84-.4-3.84-.04-5.56.3-.68.14-1.33.27-1.98.46-.11.03-.35.43-.46.46-1.1.3-2.3.64-3.2,1.37-.43.35-.71.91-1.3.91l-.28.56c-.03.14-.08.28-.14.42-.13.32-.33.59-.58.81,0,0,0,0,0,.01-.08.34-.15.68-.24,1.01-.08.47-.26.89-.56,1.27,0,0-.01.01-.02.02-.06.17-.23.25-.31.39-.21.38-.39.92-.46,1.37-.2.07-.76.66-.84.69-.1.03-.21-.03-.3,0-.06.02-.09.13-.15.15-.62.18-1.41.13-2.06.3.08.47-.42.44-.69.61-.32.2-.39.62-.69.84.09.42-.14.7-.15,1.07.42.35.22.84.3,1.22.01.06.27.37.3.46.03.08-.03.2,0,.23.03.03.16-.04.23,0,.21.12.61.72.76.76.45.13.79.42.91.46.09.03.21-.03.3,0,.22.06.32.66.53.84v.15c-.02.06-.14.09-.15.15-.17.76.22,1.35.69,1.91.27-.02.4.3.61.46.44.32,1.21.9,1.68.61.34.36.96.21,1.37.3.65.14.76.14,1.52,0,.43-.08.63.13.76.15.55.08.77-.11,1.37,0,.24.04.53-.02.79,0,.09-.02.17-.06.26-.07.34-.11.68-.13,1.04-.06.4.07.79.14,1.19.15-.23,0-.46-.01-.69-.02.46.01.92.02,1.38.05.12,0,.23.01.35.03.04,0,.07,0,.11.01.01,0,.03,0,.04,0l.88.06c.1,0,.86.17.91.15,1.19-.33,2.54-.02,3.81-.15.94-.1,1.87,0,2.9-.15.66-.1,1.24-.03,1.98-.15.21-.03.47.02.69,0,0,0,2.17-.17,4.16,0,.12,0,.23.01.34,0,.72-.11,1.51-.26,2.13-.15,1.22.2,2.61-.37,3.81-.15.42.07.7.1,1.22,0,.06-.01.26-.27.53-.15l-.15.69c-.53.94-1.08,1.88-1.68,2.74-.35.51-.6.78-.91,1.37-.12.23-.44.27-.3.76.22.14.49.41.69.53.07.04.39.11.46.15.26.17.37.57.76.46.12-.03.11-.29.3,0l1.37-1.22,1.6-.91-.76,2.21-.3.76.15,1.3c.25-.08.29.12.38.15.39.14.82.21,1.22.3.06.01.09.14.15.15.61.14.98-.49,1.14-.99.03-.1-.05-.36.23-.23.13.06.29.38.38.53.7,1.16,1.83,2.21,2.29,3.58h.3l.3,1.68c.54.09.92-.22,1.45-.15l1.14-.53.15-.91c-.23-.18-.21-.67-.3-.91-.19-.48-.67-1.18-.76-1.68-.05-.25-.04-.71.23-.84.35-.16.14.46.38.53.18.7.75,1.25,1.07,1.83.04.07-.03.2,0,.23s.16-.04.23,0c.15.08.3.35.46.46l1.98-1.22c.08-.04.2.03.3,0,.43-.12.08-.68.08-.99-.5-.77-.98-1.3-1.22-2.13-.04-.13-.41-.24-.3-.53.25-.06.3.15.53.15.24,0,.28-.2.46-.15.39.55,1.05.34,1.52.76l1.3-1.91c0-.08-.92-.86-1.07-1.07-.3-.43-.61-.51-.91-.91-.1-.13-.21-.15-.15-.38l.99-.3c.52-.52.87-.32,1.37-.46.13-.04.25-.42.53-.3-.02-.22.03-.48,0-.69-.04-.23-.07-.69,0-1.07ZM40.71,26.09c-.09.34-.23.65-.3.91-.09.33.09.54-.38.84-.03.02-.11-.02-.15,0-.1.06-.41.29-.46.3-.22.05-.53-.04-.76,0-.51.08-.95.1-1.52.15-3.98.33-7.61.49-11.28.3l-.46.15c-.19-.27-.7-.58-.84-.84-.04-.07.03-.2,0-.23s-.16.04-.23,0c-.18-.1-.49-.58-.61-.61-.16-.05-.43.04-.61,0-.06-.01-.1-.21-.3-.15-.06.02-.09.14-.15.15-.21.05-.49.03-.61-.15-.24.12-.42.32-.61.46-.04.03-.12-.02-.15,0-.22.17-.71.86-.84,1.14-.04.08.03.2,0,.3-.09.32-1.11.26-1.45.23-.81-.08-.85-.09-1.68,0-.63.07-2.17-.34-2.29-.3-1.84.51-4-.2-5.95.15-.51.09-1.11-.25-1.52-.3-.29-.04-.64.05-.91,0-.06-.01-.14-.24-.38-.15.08-.24-.14-.32-.15-.38-.06-.32.06-.75,0-1.07-.05-.25-.54-1.21-.91-1.14-.02-.12.03-.28,0-.38-.13-.45-1.48-1-1.83-1.37.12-.18.49-.03.69-.08.06-.01.09-.13.15-.15.67-.27,1.25-.65,1.83-.91.31-.14,1.12-.72,1.3-.99.03-.04.28-.54.3-.61.03-.08.15-.43.15-.46.06-.32-.11-1.01.38-1.14.38-.1,1.33.03,1.83,0,1.17-.07,2.04-.06,3.2,0,6.52.35,12.86.14,19.21.46.06-.02.09-.14.15-.15.51-.11,1.35.08,1.91,0l-.46.84c-.09,1.47-.81,2.61-1.37,3.96-.05.11.03.34-.15.53.03.03.16-.04.23,0,.57.32.68.66.99,1.14.21.32.49.14.69.38.24-.11.43-.33.61-.46.48-.32,1.44-.73,1.75-1.3.04-.07-.03-.2,0-.23.03-.03.15.03.23,0,.09-.04.49-.35.53-.3-.04.31.05.7,0,.99,0,.04-.24.15-.15.46.31.16.56.5.84.69.03.02.11-.02.15,0,.38.23.76.53,1.22.46l1.45-1.83c.16.39-.27.56-.3.69ZM47.42,24.72c-.01.06-.14.09-.15.15-.05.22-.11.43-.15.61-.06.25.11.49-.23.69l-1.52.46h-.84c-.08-.24.14-.32.15-.38.11-.64-.07-1.29-.15-1.83-.03-.21.02-.47,0-.69.23.09.54-.27.69-.3.42-.09,1.07.06,1.52,0,.43.44.81.61.69,1.3Z"/><path d="M16.47,21.29c.08.25-.14.31-.15.38-.04.15-.15.58-.15.61,0,.05.14.09.15.15.03.16-.02.36,0,.53h-.3c.06.29-.2.41-.38.61l-1.07.3-1.14-.53c.11-.24-.14-.41-.15-.46-.06-.36.14-.83-.15-1.07l1.14-1.14c.33.04.77-.06,1.07,0,.21.04.67.51.91.61.08.03.2-.03.23,0Z"/><path d="M72.33,26.42c.07.07-.01,1.09.07,1.33.02.05.19.25.31.55.32.85.85,2.62,1.02,3.6.05.28,0,.62.04.91.43,0,.9-.09,1.33-.07.05,0,.09.13.15.13,1.17.12,2.49.03,3.66.1.29.02.61-.05.91-.04.1-.25-.16-.44-.16-.48-.13-.66-.02-1.11-.23-1.81-.15-.51-.47-1.4-.38-1.95.02-.13.34-.43.25-.64.28.08.37-.11.48-.16.09-.04.36-.12.41-.16.27-.2.51-.8.9-.25.25.35.41.33.59.67.06.12.29.47.31.55.04.16-.01.39.03.56.04.19.25.43.18.83-.12.68.32,2.01.56,2.78.55,1.83.96,3.65,1.4,5.55.01.05.14.08.15.13.08.46,0,1,.07,1.47l-.55.17-.11.71-1.07-.37-.9.18c-.03-.16.01-.35-.02-.49-.24-.96-.49-1.92-.7-2.91-.05-.25,0-.38-.02-.42-.06-.17-.25-.51-.31-.69-.04-.11,0-.43-.23-.48-.38-.08-1.1.13-1.54.08-.29-.04-.29-.2-.71-.11-.99.21-1.95-.05-2.82-.14-.19-.02-.43.04-.63.03l.32.9c.14.96.29,1.89.56,2.78.02.07.25.21.16.48l-2.15.67c-.11-.25-.48-.24-.5-.26-.03-.02.03-.15-.01-.21-.08-.13-.39-.36-.45-.54-.12-.36-.24-.77-.34-1.11-.21-.71-.21-1.57-.39-2.23-.03-.12-.42-.56-.45-.68-.26-.98-.46-1.96-.7-2.91-.33-1.3-.55-2.76-1.04-4.02-.02-.06-.13-.08-.15-.13-.06-.18.08-.44-.17-.55l.37-1,.41-.23-.03-.56,1.05-.05c.32.24.67.57,1.08.51Z"/><path d="M123.58,30.08l.84-.04c.02.11-.01.26.02.35.13.4.35.84.48,1.24.43,1.31.63,2.31,1.02,3.6.02.06.14.08.15.13.19.85.1,1.51.26,2.38.12.66.22.63.07,1.4-.11.57-.09,1.12-.2,1.7-.08.39-.16.95-.36,1.28-.12.2-.8.94-1,1.1-.09.08-.42.23-.55.31-.09.05-.34.28-.41.3-.12.04-.29-.01-.42.02-.05.01-.08.14-.13.15-.28.05-1.13.1-1.4.07-.04,0-.16-.22-.43-.12-.06.02-.08.14-.13.15-.29.07-.67,0-.98.05l-1.12-1.28v-.14c.28-.41.88-.71.78-1.23h.28s.19-.44.19-.44c.23.01.48-.06.7-.03.25.03.71.04.99.09.06,0,.11.19.29.13.06-.02.08-.13.13-.15.14-.04.34,0,.49-.02l.38-.93c.04-.97.16-2.21-.02-3.23,0-.05-.13-.08-.15-.13-.08-.33-.09-.79-.19-1.11-.02-.06-.31-.46-.37-.47l-.35.02v.28c-.24.09-.79.3-1.02.47-.12.09-.32.41-.4.44-.12.04-.85.07-.98.05-.09-.02-.2-.31-.42.02-.17-.13-.37-.17-.57-.25-.4-.16-.94-.38-1.3-.64-.21-.15-.82-.68-.96-.87-.02-.03-.3-.52-.31-.55-.07-.27.02-.69-.05-.98-.01-.06-.31-.51-.31-.55,0-.05.13-.09.13-.15.03-.29-.1-.73-.05-.98.02-.08.25-.21.27-.29.29-1.21,1.01-1.99,2.13-2.42v-.28s.88-.32.88-.32l1.48.07v-.28c.25-.12.41.1.48.12.12.02.3-.05.42-.02.16.04,1.24.79,1.38.99.02.03-.02.1,0,.14.2.31.38.48.32.9ZM120.46,30.93c-.05.01-.08.13-.13.15-.08.03-.19-.02-.28.01-.04.01-.49.46-.67.59-.34.24-.34.83-.29,1.21l.95.73c.12.03.54-.26.61-.38.22-.38.68-.83.79-1.16.04-.12-.09-.31.12-.43-.31-.11-.29-.7-.53-.75-.1-.02-.45,0-.56.03Z"/><path d="M101.2,29.65s-.03.15.01.21c.44.7,1.76,1.39,1.67,2.52h.28c.28,1.11,1.08,2.38,1.3,3.5.05.26,0,.58.04.84.06.28.97,1.83,1.23,2.19.1.14.32.26.44.4,0,.4-.37.61-.52.87-.14.23-.24.63-.38.86-.04.08-.14.14-.2.22l-.85-.1c-.19-.15-1.04-.9-1.17-.93-.18-.04-.49.06-.7.03-.05,0-.09-.13-.15-.13-1-.12-1.86-.09-2.84-.56-.28-.14-.41-.3-.51-.47-.13-.21-.34-.22-.57-.18.05-.23-.09-.24-.16-.34-.33-.52-.22-.54-.34-1.11-.01-.05-.13-.08-.15-.13-.1-.35.11-.54.11-.57,0-.17-.25-.65-.19-1.11.03-.26.24-.31.11-.71-.05-.14.24-1.08.36-1.28.22-.37.79-.59.65-1.09l.48-.16.33-.44-1.69-.06-.02-.42-.69.17c.03-.27-.18-.45-.44-.4l-.05-1.05c.13-.27.32-.18.48-.23.21-.07.28-.72.52-.87.26.1.51-.16.55-.17.25-.05,1.18-.11,1.4-.07.05,0,.72.31.86.38.1.05.19.22.29.27.11.06.48.1.5.12ZM101.03,34.86c-.9-.06-.43,1.02-.48,1.64l.38.61.78.1c.1-.25-.15-.43-.16-.48-.09-.37-.1-.9-.2-1.25-.03-.11-.37-.39-.31-.62Z"/><path d="M111.5,30.11v.28s.15-.04.22-.01c.24.09,1.16.63,1.24.85.04.12-.02.3.02.42.03.08.84.94,1.05,1.35.41.8.72,1.78.97,2.62.1.33.11.66.19.97,0,.04.23.13.16.41-.16.11-.48.62-.6.66-.25.08-.53,0-.47.44-.27.11-.41-.09-.5-.12-.09-.02-.2.04-.28.01-.06-.02-.09-.11-.15-.13-.11-.04-.23,0-.36-.19-.21-.3-.08-.48-.59-.67-.02-.33-.23-.69-.33-.97-.22-.63-.56-1.93-.96-2.48-.16-.22-1.01-.93-1.24-.85-.34.24-.74.42-.59.94.02.05.13.08.15.13.24.81.29,1.72.82,2.49l.05,1.05-1.03.47-.53.59c-.19-.29-.36-.2-.57-.25-.03,0-.5-.43-.51-.47-.03-.09.02-.21-.01-.28-.12-.23-.56-.78-.61-.95-.04-.16.01-.39-.03-.56-.17-.7-.58-1.64-.82-2.35-.09-.26-.29-.59-.31-.69-.04-.16.01-.39-.03-.56-.02-.07-.23-.2-.17-.55l.25-.64c.49.03.77-.07.67-.59.38.02.83-.09,1.19-.06.04,0,.25.24.5.12v-.28c.36-.16.62-.24,1.02-.33.05-.01.09-.14.13-.15s.09.13.15.13c.34.04.79-.1,1.12-.05.15.02.56.29.78.24Z"/><path d="M93.37,31.25l.35-.02.38.61c-.09,1.14.32,2.7.18,3.78-.04.29-.5.82-.09,1.13v.14c-.32.25-.3.54-.37.86-.01.05-.55.77-.59.8-.03.02-.1-.02-.14,0-.14.09-.51.44-.54.45-.09.03-.21-.02-.28.01-.09.04-.36.29-.41.3-.19.05-1.35.11-1.54.08-.05,0-.09-.12-.15-.13-.56-.17-1.59-.54-1.94-.96-.18-.22-.84-.99-.9-1.22-.04-.16.02-.41-.03-.56-.06-.19-.31-.41-.47-.96-.1-.35-.42-.97-.48-1.24-.07-.33,0-.77-.05-1.12l.68-.38.11-.71c.16.01.35-.05.49-.02.05,0,.09.13.15.13.3.04.55-.15.78.17.04.06.12.34.16.41.4.66.73,1.36.94,2.06.05.16-.02.4.03.56.01.05.13.08.15.13.03.08-.02.19.01.28.06.18.84.65,1.09.72l.47-.51c.06-.27.06-.58.1-.85,0-.05.13-.09.13-.15.04-.37-.02-1.46-.09-1.82-.01-.05-.13-.08-.15-.13-.07-.27-.02-.61-.32-.83l.38-.79.49-.02.81-.74c.25.22.69.04.66.53Z"/><path d="M72.86,15.17l.56-1,.5-1.42.28-.04c-.05-.55.23-1.24.56-1.5.29-.23.77-2.4,1.08-2.85l.28-.04c.02-.55.83-1.27,1.02-1.78.06-.16-.1-.19.3-.4.11-.06.29-.15.4-.2.13-.06.31.03.4-.2l.77.45.33-.19c-.06.28.3.33.35.45.05.11.01.3.06.42.02.05.14.07.16.12.06.18.31,1.03.3,1.09-.08.53-.18,1.42,0,1.98.26.81.12,2.5.23,3.51.13,1.28.55,2.7.42,3.91-.05.49-.11.71.02,1.13.11.34.04,1.47-.02,1.85,0,.07-.2.22-.08.44l-.44.42-1.14.45-.24-.67c-.16.04-.68-.11-.74-.25-.09-.2-.12-.51-.38-.65.21-.17.04-.37.06-.58.13-1.62.11-3.56-.05-5.24-.07-.72-.23-1.43-.31-2.15l-.49.57c-.41,1.12-.83,2.36-1.34,3.45-.11.23-.7.82-.71.95-.02.16.1.4.08.56-.01.12-.83,1.83-.97,2.12-.13.27-.41.55-.51.85-.38,0-.89.21-1.25.18-.05,0-.41-.21-.46-.22-.18-.01-.43.09-.62.09-.08-.41-.31-.69-.31-1.16,0-.36.01-.67,0-.99-.29-.28-.46-.72-.58-1.05-.39-1.1-.45-2.3-.76-3.29-.25-.8-.81-1.89-.8-2.58,0-.4-.19-.53-.24-.67-.4-1.19-.76-2.39-1.22-3.51-.02-.05-.14-.07-.16-.12-.1-.29.08-.9-.39-.72v.92c-.39,1.11-.57,2.4-.77,3.51-.27,1.52-.72,3.05-.88,4.66-.06.56-.06,1.18-.18,1.73-.12.58-.36,1.02-.47,1.63-.15.85-.3,1.69-.33,2.6,0,.06-.2.15-.09.37-.15.04-.34.02-.49.07-.05.02-.07.15-.12.16s-.1-.12-.16-.12c-.18,0-.38.09-.56.08-.05,0-.27-.21-.51-.07-.06-.19-.02-.47-.09-.62-.04-.09-.44-.26-.48-.36-.07-.15-.16-.9-.16-1.11-.02-.83.25-2.49.51-3.33.28-.92.13-2.04.71-2.94.12-2.01.7-3.89,1-5.81.24-1.53.29-2.95.63-4.48.22-1,.23-1.94.43-2.9.02-.09.2-.15.09-.37.25-.14.51.11.65.05.05-.02.07-.14.12-.16.52-.2,1.09.13,1.39-.2l.87.65c.04.07,0,.2.04.28.4.8.75,1.69,1.08,2.54,1.36,3.48,2.39,7.17,3.42,10.84l.41.86Z"/><path d="M102.95,20.31c.16,0,.34-.08.49-.07.63.03,1.38.22,2.02.27.59.05.63.1,1.17.26.08.02.18-.05.28-.04.24.03.33.5.32.73-.01.34-.17.94-.24,1.31-.02.12.09.42-.14.52-.14.06-1.06.19-1.25.18-.05,0-.1-.11-.16-.12-.55-.06-1.05-.11-1.59-.2-.63-.1-1.7-.47-2.16-.25-.38.18-1.38-.38-1.77-.45-.09-.02-.23.05-.35.05l-.77-1.38c.23-.19,0-.48.04-.71,0-.04.34-.47.42-.56.38-.42,1.15-1.15,1.62-1.51.29-.22.5-.5.5-.92l.28-.04-.04-.28c.27.02.35-.23.51-.43-.01-.29-.25-.25-.4-.3-.31-.09-.35-.03-.58-.06-.48-.06-1.52-.78-2.11-.83-.14-.01-.33.07-.49.07l-.55-.84c-.22-.59.49-.76.23-1.38.45.03.56-.38.82-.69.22.25.59-.02.85.02.07,0,.21.19.32.24.56.27.56.32,1.19.39,1.19.14,2.14.79,3.16,1.24.44.2.38.68.5.99.02.05.2.07.18.26,0,.06-.11.1-.12.16-.01.17.09.39.08.56,0,.05-.26.81-.3.89-.29.6-1.04,1.47-1.4,2.05-.18.29-.47.54-.58.86Z"/><path d="M92.98,15.09c-.24.06-.54.04-.76.11-.05.02-.09.23-.33.19l-.29.96c-.27,1.23-.17,2.4-.33,3.59-.04.3-.19.75-.02.85l-.05.64c-.15.04-.35.02-.49.07-.05.02-.07.14-.12.16-.12.04-.44.09-.56.08-.05,0-.09-.1-.16-.12-.08-.02-.31,0-.38-.16-.17-.38-.28-.47-.54-.77-.18-.21-.33-.44-.52-.63l-.04-.28c.23-.25,0-.65,0-.99,0-.39.19-.95.24-1.31.08-.67.06-1.37.13-2,.03-.24.38-.67.29-.96l.28-.04c-.03-.48.58-.96.97-1.13l-.04-.28c.24.03.42-.28.58-.37.07-.04.19,0,.28-.04.05-.02.07-.14.12-.16.25-.08.97-.18,1.25-.18.05,0,.1.12.16.12.17,0,.39-.09.56-.08.28.02.96.52,1.23.67.03.02.11-.04.14-.02.16.09.43.29.56.42.04.04.5.59.52.63.07.19.03.5.1.69.02.05.3.31.34.38.63,1.22.62,2.71.31,4.07.21.12.27.56.26.81-.01.49-.15.97-.33,1.61-.02.09.1.41-.14.52-.32.14-.52-.06-.58-.06-.32,0-.59,0-.85-.02-.3-.01-.53.2-.79-.1-.02-.03,0-.1-.02-.14-.04-.05-.13-.07-.16-.12-.06-.1.03-.32-.2-.4l.04-.71c.34-.84,0-1.91.01-2.84,0-.19.03-.47.04-.71,0-.05.11-.1.12-.16.02-.19-.35-1.01-.46-1.21-.09-.17-.39-.34-.37-.58Z"/><path d="M85.2,13.24c0,.31.11.43.37.58l-.08.44c.51.69.55,1.62.5,2.48-.02.3-.12.86-.12,1.15,0,.26.22.8-.08.93-.16.07-.88.15-1.11.16-.19,0-.78-.11-1.01-.14-.1-.01-.23.05-.35.05.07-.27-.2-.43-.21-.47-.06-.21-.17-.91-.16-1.11,0-.05.21-.41.22-.46.04-.6-.39-1.67-.32-2.22,0-.03.16-.29.22-.46.11-.31.33-.64.29-.96.25-.14.43.06.51.07.15.02.52.06.58.06.24,0,.52-.1.76-.11Z"/><path d="M83.93,7.47c-.07.41.56.34.65.54l.14.97-1.25,1.67-.28.04c-.3-.15-.76-.35-1.01-.63-.09-.1-.17-.43-.36-.52l-.04-1.27.79-.89c.34.31.57.43,1.03.28.05-.02.09-.23.33-.19Z"/></g></svg></a><a class="home-link" href="https://minz1209.github.io/">← 工具庫</a></div>
+    <h1>Smear <span>Grid</span></h1>
+    <p>拖影格子 v1.0</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">圖片 <small>白底或去背 PNG</small></div>
+    <button class="btn primary" id="upload-btn" style="width:100%">上傳圖片</button>
+    <input type="file" id="upload" accept="image/png,image/webp,image/jpeg" hidden>
+    <p id="upload-note">現在是範例圖。白色和透明的部分會被當成背景，格子只長在主體上。</p>
+    <div class="field" style="margin-top:12px"><div class="field-head">圖片大小 <output id="o-imgScale"></output></div><input type="range" id="imgScale" min="0.3" max="1" step="0.01"></div>
+    <div class="field"><div class="field-head">白底容差 <small>背景沒抓乾淨就調高</small> <output id="o-tol"></output></div><input type="range" id="tol" min="2" max="80" step="1"></div>
+    <label class="switch" style="margin-top:12px">格子外面也顯示圖<input type="checkbox" id="showOutside"></label>
+  </div>
+
+  <div class="section">
+    <div class="section-label">格子</div>
+    <div class="field"><div class="field-head">最小格 <output id="o-unit"></output></div><input type="range" id="unit" min="16" max="96" step="2"></div>
+    <div class="field"><div class="field-head">細碎度 <output id="o-detail"></output></div><input type="range" id="detail" min="0" max="1" step="0.01"></div>
+    <div class="field"><div class="field-head">留格門檻 <small>主體佔多少才留</small> <output id="o-cover"></output></div><input type="range" id="cover" min="0.02" max="0.8" step="0.01"></div>
+    <label class="switch" style="margin-top:12px">手動調整時對齊格線<input type="checkbox" id="snap"></label>
+    <button class="btn" id="reshuffle" style="width:100%;margin-top:12px">重新切一次格子</button>
+    <p class="hint">改上面的設定或重新切，會蓋掉手動改過的格子，可以按「復原」拿回來。</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">拖影</div>
+    <div class="field"><div class="field-head">拖影格比例 <output id="o-smearRatio"></output></div><input type="range" id="smearRatio" min="0" max="1" step="0.01"></div>
+    <div class="field-head" style="margin-top:4px">方向</div>
+    <div class="seg" id="dir-mode" role="group" aria-label="拖影方向"><button data-v="dr">↓ →</button><button data-v="all">四向</button><button data-v="d">只有 ↓</button><button data-v="r">只有 →</button></div>
+    <button class="btn" id="reroll" style="width:100%;margin-top:12px">重新分配拖影</button>
+  </div>
+</aside>
+
+<!-- ─── STAGE ─── -->
+<main id="stage">
+  <div id="stage-bar">
+    <button class="btn" id="undo" title="⌘Z">復原</button>
+    <button class="btn" id="redo" title="⇧⌘Z">重做</button>
+    <button class="btn" id="play">預覽動畫</button>
+    <div class="seg" id="size-seg" role="group" aria-label="畫面尺寸"></div>
+  </div>
+  <canvas id="canvas" aria-label="拖影格子畫面"></canvas>
+  <div id="stage-foot">點格子選取・拖曳移動・拖邊改大小・在空白處拖曳新增格子・Delete 刪除</div>
+</main>
+
+<!-- ─── RIGHT：文字、框線、選取、匯出 ─── -->
+<aside class="panel" id="right-panel">
+  <div class="section">
+    <div class="section-label">格子文字 <small>一行一個詞，輪流填</small></div>
+    <textarea id="words" rows="5" spellcheck="false" aria-label="詞庫"></textarea>
+    <label class="switch" style="margin-top:12px">顯示詞<input type="checkbox" id="showWord"></label>
+    <label class="switch">顯示編號和箭頭<input type="checkbox" id="showNum"></label>
+    <div class="field" style="margin-top:12px"><div class="field-head">文字大小 <output id="o-textSize"></output></div><input type="range" id="textSize" min="7" max="40" step="0.5"></div>
+    <div class="row">文字顏色<input type="color" id="textColor"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">框線</div>
+    <label class="switch">顯示框線<input type="checkbox" id="showBorder"></label>
+    <div class="field" style="margin-top:12px"><div class="field-head">粗細 <output id="o-borderW"></output></div><input type="range" id="borderW" min="0.5" max="6" step="0.5"></div>
+    <div class="row" style="margin-top:0">框線顏色<input type="color" id="borderColor"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">背景</div>
+    <div class="row" style="margin-top:0">背景色<input type="color" id="bg"></div>
+    <label class="switch" style="margin-top:10px">透明背景<input type="checkbox" id="transparent"></label>
+  </div>
+
+  <div class="section">
+    <div class="section-label">選取的格子 <small id="sel-num"></small></div>
+    <div id="sel-body"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">匯出</div>
+    <div class="btn-grid"><button class="btn" id="png1">PNG 1x</button><button class="btn" id="png2">PNG 2x</button></div>
+    <p class="hint" id="png-hint"></p>
+    <div class="field-head" style="margin-top:14px">動畫</div>
+    <div class="seg" id="anim-mode" role="group" aria-label="動畫方式"><button data-v="grow">拖影長出來</button><button data-v="scan">取樣線掃動</button></div>
+    <div class="field" style="margin-top:10px"><div class="field-head">影片長度 <output id="o-recSec"></output></div><input type="range" id="recSec" min="3" max="15" step="1"></div>
+    <button class="btn primary" id="rec" style="width:100%;margin-top:6px">錄成影片</button>
+    <p class="hint" id="rec-hint"></p>
+    <p id="save-status"></p>
+  </div>
+</aside>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// Smear Grid：沿主體切格子，部分格子把一排像素拉長成拖影
+// 座標用邏輯尺寸（例如 1080×1350），顯示與匯出時再乘倍率 k
+// ═══════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const KEY = 'minz-smear-grid';
+const SIZES = { a4p: [1080, 1527, 'A4 直'], a4l: [1527, 1080, 'A4 橫'], ig: [1080, 1350, 'IG 4:5'], sq: [1080, 1080, '方形'], story: [1080, 1920, '限動'], wide: [1920, 1080, '16:9'] };
+const MONO = '"IBM Plex Mono", ui-monospace, monospace';
+const ARROW = { down: '↓', right: '→', up: '↑', left: '←' };
+const MAX_IMG = 1600;
+
+const DEFAULT = {
+  size: 'ig', bg: '#ffffff', transparent: false,
+  imgScale: 0.86, tol: 18, showOutside: true,
+  unit: 40, detail: 0.4, cover: 0.15, seed: 7, snap: true,
+  smearRatio: 0.4, dirMode: 'dr',
+  words: 'TROPICAL\nFINS\nSTRIPED\nVIVID\nMACRO\nAQUATIC\nSCALES\nCORAL\nISOLATED\nSTUDIO-SHOT\nORANGE\nDETAIL',
+  showWord: true, showNum: true, textSize: 13, textColor: '#111111',
+  showBorder: true, borderW: 1, borderColor: '#a3a3a3',
+  animMode: 'grow', recSec: 6,
+};
+let S = structuredClone(DEFAULT);
+let cells = [];        // {id, x, y, w, h, dir, pos, big, text}
+let selId = null, uidN = 1;
+let src = null, srcData = null;   // 工作用圖（最長邊 ≤1600）、存檔用 dataURL（範例圖為 null）
+let P = { x: 0, y: 0, w: 1, h: 1 }; // 圖片在畫面上的位置
+let mask = null;
+
+const canvas = $('canvas'), dctx = canvas.getContext('2d');
+let K = 1, dpr = 1, dirty = true, changed = false, playing = false, playT0 = 0, draft = null, rec = null;
+
+// ─── 亂數（同一個 seed 每次切出一樣的格子） ───
+function rng32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ─── 圖片位置與主體遮罩 ───
+function place() {
+  const s = Math.min(S.w * S.imgScale / src.width, S.h * S.imgScale / src.height);
+  P = { w: src.width * s, h: src.height * s }; P.x = (S.w - P.w) / 2; P.y = (S.h - P.h) / 2;
+}
+// 遮罩用 1/4 解析度＋積分圖，算「某個矩形裡主體佔多少」很快
+function buildMask() {
+  const ms = 0.25, mw = Math.ceil(S.w * ms), mh = Math.ceil(S.h * ms);
+  const c = document.createElement('canvas'); c.width = mw; c.height = mh;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(src, P.x * ms, P.y * ms, P.w * ms, P.h * ms);
+  const d = x.getImageData(0, 0, mw, mh).data, lim = 255 - S.tol;
+  const I = new Int32Array((mw + 1) * (mh + 1));
+  let bx0 = mw, by0 = mh, bx1 = -1, by1 = -1;
+  for (let j = 0; j < mh; j++) {
+    let row = 0;
+    for (let i = 0; i < mw; i++) {
+      const k = (j * mw + i) * 4;
+      const on = d[k + 3] > 40 && !(d[k] > lim && d[k + 1] > lim && d[k + 2] > lim) ? 1 : 0;
+      if (on) { if (i < bx0) bx0 = i; if (i > bx1) bx1 = i; if (j < by0) by0 = j; if (j > by1) by1 = j; }
+      row += on; I[(j + 1) * (mw + 1) + i + 1] = I[j * (mw + 1) + i + 1] + row;
+    }
+  }
+  mask = { ms, mw, mh, I, box: bx1 < 0 ? null : { x0: bx0 / ms, y0: by0 / ms, x1: (bx1 + 1) / ms, y1: (by1 + 1) / ms } };
+}
+function coverage(r) {
+  const { ms, mw, mh, I } = mask, W = mw + 1;
+  const x0 = Math.max(0, Math.min(mw, Math.round(r.x * ms))), x1 = Math.max(0, Math.min(mw, Math.round((r.x + r.w) * ms)));
+  const y0 = Math.max(0, Math.min(mh, Math.round(r.y * ms))), y1 = Math.max(0, Math.min(mh, Math.round((r.y + r.h) * ms)));
+  const a = (x1 - x0) * (y1 - y0); if (a <= 0) return 0;
+  return (I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0]) / a;
+}
+
+// ─── 自動切格子：從主體外框開始，混雜（有主體也有背景）的就繼續切，太大的也切 ───
+function generate() {
+  place(); buildMask();
+  const rnd = rng32(S.seed), u = S.unit, out = [];
+  if (!mask.box) { cells = []; return; }
+  const b = mask.box;
+  const x0 = Math.max(0, Math.floor(b.x0 / u) * u), y0 = Math.max(0, Math.floor(b.y0 / u) * u);
+  const x1 = Math.min(Math.floor(S.w / u) * u, Math.ceil(b.x1 / u) * u), y1 = Math.min(Math.floor(S.h / u) * u, Math.ceil(b.y1 / u) * u);
+  const split = r => {
+    const c = coverage(r); if (c < 0.005) return;
+    const nw = Math.round(r.w / u), nh = Math.round(r.h / u), cw = nw >= 2, ch = nh >= 2;
+    let want = false;
+    if (Math.max(r.w, r.h) > u * 9) want = true;
+    else if (c < 0.85 && r.w * r.h > u * u * 10 && rnd() < 0.85) want = true;
+    else if (rnd() < S.detail * Math.min(1, Math.max(r.w, r.h) / (u * 7))) want = true;
+    if (!want || !(cw || ch)) { if (c >= S.cover) out.push(r); return; }
+    const vertical = cw && ch ? (r.w >= r.h ? rnd() < 0.72 : rnd() < 0.28) : cw;  // vertical = 直切（分左右）
+    const n = vertical ? nw : nh, k = 1 + Math.floor(rnd() * (n - 1)), cut = k * u;
+    if (vertical) { split({ x: r.x, y: r.y, w: cut, h: r.h }); split({ x: r.x + cut, y: r.y, w: r.w - cut, h: r.h }); }
+    else { split({ x: r.x, y: r.y, w: r.w, h: cut }); split({ x: r.x, y: r.y + cut, w: r.w, h: r.h - cut }); }
+  };
+  split({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+  cells = out.map(r => ({ id: uidN++, ...r, dir: null, pos: 0, big: rnd() < 0.3, text: null }));
+  assignSmear(S.seed);
+}
+function assignSmear(seed) {
+  const rnd = rng32(seed * 31 + 5);
+  const dirs = { dr: ['down', 'right'], all: ['down', 'right', 'up', 'left'], d: ['down'], r: ['right'] }[S.dirMode];
+  cells.forEach(c => {
+    c.dir = rnd() < S.smearRatio ? dirs[Math.floor(rnd() * dirs.length)] : null;
+    c.pos = rnd() < 0.35 ? 0 : Math.round(rnd() * 60) / 100;
+  });
+}
+// 編號照閱讀順序：由上到下、由左到右
+function ordered() { return cells.slice().sort((a, b) => a.y - b.y || a.x - b.x); }
+
+// ─── 繪製 ───
+// anim(c, j, m) 回傳這格目前的 {pos, L}；L 是拖影長出來的比例
+function paint(ctx, k, { opaque = !S.transparent, anim = null, overlay = false } = {}) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  if (opaque) { ctx.fillStyle = S.bg; ctx.fillRect(0, 0, S.w, S.h); }
+  ctx.save();
+  if (!S.showOutside) { ctx.beginPath(); cells.forEach(c => ctx.rect(c.x, c.y, c.w, c.h)); ctx.clip(); }
+  ctx.drawImage(src, P.x, P.y, P.w, P.h);
+  ctx.restore();
+  const list = ordered(), smears = list.filter(c => c.dir);
+  smears.forEach((c, j) => { const a = anim ? anim(c, j, smears.length) : { pos: c.pos, L: 1 }; drawSmear(ctx, c, a.pos, a.L, opaque); });
+  if (S.showBorder) {
+    ctx.lineWidth = S.borderW; ctx.strokeStyle = S.borderColor;
+    cells.forEach(c => ctx.strokeRect(c.x, c.y, c.w, c.h));
+  }
+  if (S.showWord || S.showNum) drawLabels(ctx, list);
+  if (overlay) drawOverlay(ctx, k);
+}
+function drawSmear(ctx, c, pos, L, opaque) {
+  const v = c.dir === 'down' || c.dir === 'up', sc = src.width / P.w;
+  let line, R;
+  if (c.dir === 'down') { line = c.y + pos * c.h; const len = (c.y + c.h - line) * L; R = { x: c.x, y: line, w: c.w, h: len }; }
+  else if (c.dir === 'up') { line = c.y + c.h - pos * c.h; const len = (line - c.y) * L; R = { x: c.x, y: line - len, w: c.w, h: len }; }
+  else if (c.dir === 'right') { line = c.x + pos * c.w; const len = (c.x + c.w - line) * L; R = { x: line, y: c.y, w: len, h: c.h }; }
+  else { line = c.x + c.w - pos * c.w; const len = (line - c.x) * L; R = { x: line - len, y: c.y, w: len, h: c.h }; }
+  if (R.w < 0.3 || R.h < 0.3) return;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+  if (opaque) { ctx.fillStyle = S.bg; ctx.fillRect(R.x, R.y, R.w, R.h); } else ctx.clearRect(R.x, R.y, R.w, R.h);
+  if (v) {
+    // 取那一排像素，往上或往下拉滿
+    const ox0 = Math.max(c.x, P.x), ox1 = Math.min(c.x + c.w, P.x + P.w);
+    const sy = Math.floor((Math.min(line, c.y + c.h - 0.5) - P.y) * sc);
+    if (ox1 > ox0 && sy >= 0 && sy < src.height) ctx.drawImage(src, (ox0 - P.x) * sc, sy, (ox1 - ox0) * sc, 1, ox0, R.y, ox1 - ox0, R.h);
+  } else {
+    const oy0 = Math.max(c.y, P.y), oy1 = Math.min(c.y + c.h, P.y + P.h);
+    const sx = Math.floor((Math.min(line, c.x + c.w - 0.5) - P.x) * sc);
+    if (oy1 > oy0 && sx >= 0 && sx < src.width) ctx.drawImage(src, sx, (oy0 - P.y) * sc, 1, (oy1 - oy0) * sc, R.x, oy0, R.w, oy1 - oy0);
+  }
+  ctx.restore();
+}
+function wordList() { return S.words.split(/[\n,，]+/).map(w => w.trim()).filter(Boolean); }
+function drawLabels(ctx, list) {
+  const words = wordList(), base = S.textSize;
+  ctx.fillStyle = S.textColor; ctx.textBaseline = 'top';
+  list.forEach((c, i) => {
+    const pad = Math.max(3, base * 0.4);
+    ctx.save(); ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.clip();
+    let y = c.y + pad;
+    if (S.showWord) {
+      const word = c.text ?? (words.length ? words[i % words.length] : '');
+      if (word) { const fs = c.big ? base * 1.5 : base; ctx.font = `700 ${fs}px ${MONO}`; ctx.fillText(word.toUpperCase(), c.x + pad, y); y += fs * 1.2; }
+    }
+    if (S.showNum) { ctx.font = `500 ${base * 0.92}px ${MONO}`; ctx.fillText(`${i + 1}${c.dir ? ARROW[c.dir] : ''}`, c.x + pad, y); }
+    ctx.restore();
+  });
+}
+// 選取框、拖影取樣線、新增中的格子（只在畫面上，不會匯出）
+function drawOverlay(ctx, k) {
+  const px = dpr / k, c = cells.find(c => c.id === selId);
+  ctx.lineWidth = 2 * px; ctx.strokeStyle = '#1b52dd';
+  if (c) {
+    ctx.strokeRect(c.x, c.y, c.w, c.h);
+    if (c.dir) {
+      ctx.setLineDash([5 * px, 4 * px]); ctx.beginPath();
+      if (c.dir === 'down') { const y = c.y + c.pos * c.h; ctx.moveTo(c.x, y); ctx.lineTo(c.x + c.w, y); }
+      if (c.dir === 'up') { const y = c.y + c.h - c.pos * c.h; ctx.moveTo(c.x, y); ctx.lineTo(c.x + c.w, y); }
+      if (c.dir === 'right') { const x = c.x + c.pos * c.w; ctx.moveTo(x, c.y); ctx.lineTo(x, c.y + c.h); }
+      if (c.dir === 'left') { const x = c.x + c.w - c.pos * c.w; ctx.moveTo(x, c.y); ctx.lineTo(x, c.y + c.h); }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = '#1b52dd';
+    const h = 7 * px;
+    [[c.x + c.w / 2, c.y], [c.x + c.w / 2, c.y + c.h], [c.x, c.y + c.h / 2], [c.x + c.w, c.y + c.h / 2]].forEach(([x, y]) => ctx.fillRect(x - h / 2, y - h / 2, h, h));
+  }
+  if (draft) { ctx.setLineDash([6 * px, 4 * px]); ctx.strokeRect(draft.x, draft.y, draft.w, draft.h); ctx.setLineDash([]); }
+}
+
+// ─── 動畫 ───
+const ease = t => 1 - Math.pow(1 - t, 3);
+function animAt(t) {
+  if (S.animMode === 'scan') return (c, j) => ({ pos: (0.5 - 0.5 * Math.cos(2 * Math.PI * (t + j * 0.137))) * 0.85, L: 1 });
+  return (c, j, m) => { const st = m > 1 ? j / (m - 1) * 0.6 : 0; return { pos: c.pos, L: ease(Math.max(0, Math.min(1, (t - st) / 0.4))) }; };
+}
+// 長出來：前 (長度−1) 秒長完，最後停 1 秒；掃動：整段剛好一圈，可以無縫循環
+function tAt(ms) {
+  const D = S.recSec * 1000;
+  if (S.animMode === 'scan') return (ms % D) / D;
+  return Math.min(1, (ms % D) / (D - 1000));
+}
+
+function fit() {
+  const st = $('stage').getBoundingClientRect();
+  const s = Math.min((st.width - 96) / S.w, (st.height - 130) / S.h);
+  const cw = Math.max(50, S.w * s), ch = Math.max(50, S.h * s);
+  dpr = window.devicePixelRatio || 1;
+  canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+  canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+  K = canvas.width / S.w; dirty = true;
+}
+function loop(now) {
+  if (playing || rec) { paint(dctx, K, { anim: animAt(tAt(now - playT0)), overlay: false }); }
+  else if (dirty) { paint(dctx, K, { overlay: true }); dirty = false; }
+  requestAnimationFrame(loop);
+}
+const refresh = () => { dirty = true; };
+
+// ─── 復原／重做 ───
+let past = [], future = [];
+function commit() { past.push(JSON.stringify(cells)); if (past.length > 80) past.shift(); future = []; changed = true; syncUndo(); }
+function undo() { if (past.length < 2) return; future.push(past.pop()); cells = JSON.parse(past[past.length - 1]); afterHistory(); }
+function redo() { if (!future.length) return; const s = future.pop(); past.push(s); cells = JSON.parse(s); afterHistory(); }
+function afterHistory() { if (!cells.some(c => c.id === selId)) selId = null; changed = true; syncUndo(); renderSel(); refresh(); }
+function syncUndo() { $('undo').disabled = past.length < 2; $('redo').disabled = !future.length; }
+let commitT; const commitSoon = () => { clearTimeout(commitT); commitT = setTimeout(commit, 350); };
+
+// ─── 滑鼠：選取、移動、拖邊、新增 ───
+function toWorld(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S.w, (e.clientY - r.top) / r.height * S.h]; }
+const snap = v => S.snap ? Math.round(v / S.unit) * S.unit : v;
+function edgeAt(c, [x, y]) {
+  const t = 8 * S.w / canvas.getBoundingClientRect().width;
+  const inY = y > c.y - t && y < c.y + c.h + t, inX = x > c.x - t && x < c.x + c.w + t;
+  if (inY && Math.abs(x - c.x) < t) return 'l';
+  if (inY && Math.abs(x - c.x - c.w) < t) return 'r';
+  if (inX && Math.abs(y - c.y) < t) return 't';
+  if (inX && Math.abs(y - c.y - c.h) < t) return 'b';
+  return null;
+}
+function hitCell([x, y]) { for (let i = cells.length - 1; i >= 0; i--) { const c = cells[i]; if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) return c; } return null; }
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  if (rec) return;
+  stopPlay();
+  canvas.setPointerCapture(e.pointerId);
+  const p = toWorld(e), sel = cells.find(c => c.id === selId);
+  const edge = sel && edgeAt(sel, p);
+  if (edge) { drag = { mode: 'edge', edge, c: sel, o: { ...sel }, start: p, moved: false }; return; }
+  const hit = hitCell(p);
+  if (hit) { selId = hit.id; drag = { mode: 'move', c: hit, o: { ...hit }, start: p, moved: false }; renderSel(); refresh(); return; }
+  selId = null; drag = { mode: 'new', start: p }; renderSel(); refresh();
+});
+canvas.addEventListener('pointermove', e => {
+  const p = toWorld(e);
+  if (!drag) {
+    const sel = cells.find(c => c.id === selId), edge = sel && edgeAt(sel, p);
+    canvas.style.cursor = edge ? (edge === 'l' || edge === 'r' ? 'ew-resize' : 'ns-resize') : hitCell(p) ? 'move' : 'crosshair';
+    return;
+  }
+  const dx = p[0] - drag.start[0], dy = p[1] - drag.start[1], min = Math.max(8, S.snap ? S.unit : 8);
+  if (Math.hypot(dx, dy) * K / dpr > 3) drag.moved = true;
+  if (!drag.moved) return;
+  const { c, o } = drag;
+  if (drag.mode === 'move') { c.x = snap(o.x + dx); c.y = snap(o.y + dy); }
+  else if (drag.mode === 'edge') {
+    if (drag.edge === 'l') { const x = Math.min(snap(o.x + dx), o.x + o.w - min); c.w = o.x + o.w - x; c.x = x; }
+    if (drag.edge === 'r') c.w = Math.max(min, snap(o.x + o.w + dx) - o.x);
+    if (drag.edge === 't') { const y = Math.min(snap(o.y + dy), o.y + o.h - min); c.h = o.y + o.h - y; c.y = y; }
+    if (drag.edge === 'b') c.h = Math.max(min, snap(o.y + o.h + dy) - o.y);
+  } else {
+    const x0 = snap(Math.min(drag.start[0], p[0])), y0 = snap(Math.min(drag.start[1], p[1]));
+    const x1 = snap(Math.max(drag.start[0], p[0])), y1 = snap(Math.max(drag.start[1], p[1]));
+    draft = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+  refresh();
+});
+function endDrag() {
+  if (!drag) return;
+  if (drag.mode === 'new' && draft && draft.w >= 8 && draft.h >= 8) {
+    const c = { id: uidN++, ...draft, dir: null, pos: 0, big: false, text: null };
+    cells.push(c); selId = c.id; commit(); renderSel();
+  } else if (drag.moved && drag.mode !== 'new') commit();
+  drag = null; draft = null; refresh();
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === 'z') { e.shiftKey ? redo() : undo(); e.preventDefault(); }
+  else if (mod && e.key.toLowerCase() === 'y') { redo(); e.preventDefault(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && selId) { deleteSel(); e.preventDefault(); }
+  else if (e.key === 'Escape') { selId = null; renderSel(); refresh(); }
+});
+
+// ─── 選取的格子 ───
+function deleteSel() { cells = cells.filter(c => c.id !== selId); selId = null; commit(); renderSel(); refresh(); }
+function renderSel() {
+  const c = cells.find(c => c.id === selId), el = $('sel-body');
+  if (!c) { $('sel-num').textContent = ''; el.innerHTML = '<div class="empty">在畫面上點一個格子，可以改它的拖影方向、取樣位置和文字。</div>'; return; }
+  const i = ordered().indexOf(c), words = wordList();
+  $('sel-num').textContent = `第 ${i + 1} 格`;
+  el.innerHTML = `
+    <div class="field-head">拖影方向</div>
+    <div class="seg dir-seg" id="sel-dir" role="group" aria-label="這格的拖影方向">
+      <button data-v="">無</button><button data-v="down" aria-label="往下">↓</button><button data-v="right" aria-label="往右">→</button><button data-v="up" aria-label="往上">↑</button><button data-v="left" aria-label="往左">←</button>
+    </div>
+    <div class="field" style="margin-top:12px"><div class="field-head">取樣位置 <small>虛線那排像素</small> <output id="o-sel-pos">${Math.round(c.pos * 100)}%</output></div><input type="range" id="sel-pos" min="0" max="0.95" step="0.01" value="${c.pos}" ${c.dir ? '' : 'disabled'}></div>
+    <div class="field-head">這格的字</div>
+    <input type="text" id="sel-text" value="${(c.text ?? '').replace(/"/g, '&quot;')}" placeholder="${(words.length ? words[i % words.length] : '').replace(/"/g, '&quot;')}（留空照詞庫）">
+    <label class="switch" style="margin-top:10px">字放大<input type="checkbox" id="sel-big" ${c.big ? 'checked' : ''}></label>
+    <div class="btn-row" style="margin-top:12px"><button class="btn" id="sel-hsplit">上下切一半</button><button class="btn" id="sel-vsplit">左右切一半</button></div>
+    <button class="btn danger" id="sel-del" style="width:100%;margin-top:6px">刪除這格</button>`;
+  el.querySelectorAll('#sel-dir button').forEach(b => b.classList.toggle('on', b.dataset.v === (c.dir || '')));
+  $('sel-dir').onclick = e => { const b = e.target.closest('button'); if (!b) return; c.dir = b.dataset.v || null; commit(); renderSel(); refresh(); };
+  $('sel-pos').oninput = e => { c.pos = +e.target.value; $('o-sel-pos').textContent = Math.round(c.pos * 100) + '%'; refresh(); commitSoon(); };
+  $('sel-text').oninput = e => { c.text = e.target.value.trim() ? e.target.value : null; refresh(); commitSoon(); };
+  $('sel-big').onchange = e => { c.big = e.target.checked; refresh(); commit(); };
+  const half = (v, n) => { const h = S.snap && Math.round(v / S.unit) >= 2 ? Math.round(v / S.unit / 2) * S.unit : v / 2; return h; };
+  $('sel-hsplit').onclick = () => { const h = half(c.h); const n = { ...c, id: uidN++, y: c.y + h, h: c.h - h, text: null }; c.h = h; cells.push(n); commit(); renderSel(); refresh(); };
+  $('sel-vsplit').onclick = () => { const w = half(c.w); const n = { ...c, id: uidN++, x: c.x + w, w: c.w - w, text: null }; c.w = w; cells.push(n); commit(); renderSel(); refresh(); };
+  $('sel-del').onclick = deleteSel;
+}
+
+// ═══ 圖片 ═══
+function loadImg(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
+function toCanvas(img) {
+  const s = Math.min(1, MAX_IMG / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+}
+// 範例圖：用 emoji 畫一條魚（透明背景）
+function demoImage() {
+  const c = document.createElement('canvas'); c.width = c.height = 900;
+  const x = c.getContext('2d');
+  x.font = `720px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('🐠', 450, 480);
+  const d = x.getImageData(0, 0, 900, 900).data; let x0 = 900, y0 = 900, x1 = 0, y1 = 0;
+  for (let j = 0; j < 900; j++) for (let i = 0; i < 900; i++) if (d[(j * 900 + i) * 4 + 3] > 8) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+  if (x1 <= x0) return c;
+  const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1;
+  t.getContext('2d').drawImage(c, -x0, -y0); return t;
+}
+const fmtKB = n => n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+function note(msg, err) { $('upload-note').textContent = msg; $('upload-note').classList.toggle('err', !!err); }
+$('upload-btn').onclick = () => $('upload').click();
+$('upload').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const url = URL.createObjectURL(f), img = await loadImg(url); URL.revokeObjectURL(url);
+    src = toCanvas(img);
+    srcData = src.toDataURL('image/webp', 0.9);
+    if (!srcData.startsWith('data:image/webp')) srcData = src.toDataURL('image/png');
+    stopPlay(); selId = null; generate();
+    note(mask.box ? `${f.name}：${fmtKB(f.size)} → 存檔用 ${fmtKB(srcData.length * 0.75)}，${cells.length} 格` : `${f.name} 整張都被當成背景了，把「白底容差」調低試試。`, !mask.box);
+    commit(); renderSel(); refresh();
+  } catch (err) { note(`${f.name} 讀不進來，換 PNG 或 JPG 試試。`, true); }
+});
+
+// ═══ 匯出 ═══
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function exportPNG(k) {
+  const c = document.createElement('canvas'); c.width = Math.round(S.w * k); c.height = Math.round(S.h * k);
+  paint(c.getContext('2d'), k);
+  c.toBlob(b => download(b, `smear-grid-${k}x${S.transparent ? '-transparent' : ''}.png`), 'image/png');
+}
+const MIME = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+function toggleRecord() {
+  if (rec) { rec.stop(); return; }
+  if (!cells.length) return;
+  stopPlay();
+  const c = document.createElement('canvas'); c.width = S.w; c.height = S.h;
+  const x = c.getContext('2d'), chunks = [];
+  paint(x, 1, { opaque: true, anim: animAt(0) });
+  rec = new MediaRecorder(c.captureStream(30), { mimeType: MIME, videoBitsPerSecond: 12e6 });
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => { rec = null; refresh(); download(new Blob(chunks, { type: MIME.split(';')[0] }), `smear-grid.${MIME.includes('mp4') ? 'mp4' : 'webm'}`); syncRecUI(); };
+  rec.start();
+  playT0 = performance.now();
+  const step = now => {
+    if (!rec) return;
+    const el = now - playT0;
+    paint(x, 1, { opaque: true, anim: animAt(tAt(Math.min(el, S.recSec * 1000 - 1))) });
+    syncRecUI(Math.ceil((S.recSec * 1000 - el) / 1000));
+    if (el >= S.recSec * 1000) { rec.state === 'recording' && rec.stop(); return; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function syncRecUI(left) {
+  const btn = $('rec'), hint = $('rec-hint');
+  if (!MIME) { btn.disabled = true; btn.textContent = '這個瀏覽器不能錄影'; hint.textContent = '請改用電腦版 Chrome 或 Safari。'; return; }
+  if (rec) { btn.classList.add('rec'); btn.textContent = `錄影中，剩 ${Math.max(0, left)} 秒・按這裡提早停`; return; }
+  btn.classList.remove('rec'); btn.textContent = '錄成影片';
+  const hasSmear = cells.some(c => c.dir);
+  btn.disabled = !cells.length;
+  hint.textContent = !cells.length ? '畫面上還沒有格子。'
+    : !hasSmear ? '目前沒有拖影格，影片會是靜止的。把「拖影格比例」調高，或選格子設方向。'
+    : S.animMode === 'grow' ? `拖影照編號一格格長出來，最後停 1 秒${S.transparent ? '。影片不能透明，會用背景色' : ''}。`
+    : `取樣線來回掃動，頭尾接得起來，可以當循環影片${S.transparent ? '。影片不能透明，會用背景色' : ''}。`;
+}
+function stopPlay() { if (!playing) return; playing = false; $('play').classList.remove('active'); $('play').textContent = '預覽動畫'; refresh(); }
+$('play').onclick = () => {
+  if (playing) return stopPlay();
+  playing = true; playT0 = performance.now(); $('play').classList.add('active'); $('play').textContent = '停止預覽';
+};
+
+// ═══ 面板 ═══
+const pct = v => Math.round(v * 100) + '%';
+const RANGES = {
+  imgScale: [pct, 'regen'], tol: [v => v, 'regen'], unit: [v => v + 'px', 'regen'], detail: [pct, 'regen'], cover: [pct, 'regen'],
+  smearRatio: [pct, 'smear'], textSize: [v => v + 'px'], borderW: [v => v + 'px'], recSec: [v => v + ' 秒'],
+};
+let regenT;
+Object.entries(RANGES).forEach(([id, [fmt, kind]]) => {
+  $(id).addEventListener('input', e => {
+    S[id] = +e.target.value; $('o-' + id).textContent = fmt(S[id]); changed = true;
+    if (kind === 'regen') { selId = null; generate(); renderSel(); commitSoon(); }
+    if (kind === 'smear') { assignSmear(S.seed); renderSel(); commitSoon(); }
+    if (id === 'recSec') syncRecUI();
+    refresh();
+  });
+});
+['showOutside', 'snap', 'showWord', 'showNum', 'showBorder', 'transparent'].forEach(id => $(id).addEventListener('change', e => { S[id] = e.target.checked; changed = true; syncUI(); refresh(); }));
+['textColor', 'borderColor', 'bg'].forEach(id => $(id).addEventListener('input', e => { S[id] = e.target.value; changed = true; refresh(); }));
+$('words').addEventListener('input', e => { S.words = e.target.value; changed = true; refresh(); });
+$('reshuffle').onclick = () => { S.seed = (S.seed * 7919 + 13) % 100000; selId = null; generate(); commit(); renderSel(); refresh(); };
+$('reroll').onclick = () => { S.seed = (S.seed * 7919 + 13) % 100000; assignSmear(S.seed); commit(); renderSel(); refresh(); };
+$('dir-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.dirMode = b.dataset.v; assignSmear(S.seed); commit(); syncUI(); renderSel(); refresh(); });
+$('anim-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.animMode = b.dataset.v; playT0 = performance.now(); changed = true; syncUI(); });
+$('size-seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || rec) return;
+  S.size = b.dataset.v; [S.w, S.h] = SIZES[S.size]; selId = null;
+  generate(); commit(); syncUI(); renderSel(); fit();
+});
+$('undo').onclick = undo; $('redo').onclick = redo;
+$('png1').onclick = () => exportPNG(1);
+$('png2').onclick = () => exportPNG(2);
+$('rec').onclick = toggleRecord;
+
+function syncUI() {
+  Object.entries(RANGES).forEach(([id, [fmt]]) => { $(id).value = S[id]; $('o-' + id).textContent = fmt(S[id]); });
+  ['showOutside', 'snap', 'showWord', 'showNum', 'showBorder', 'transparent'].forEach(id => $(id).checked = S[id]);
+  ['textColor', 'borderColor', 'bg'].forEach(id => $(id).value = S[id]);
+  $('words').value = S.words;
+  canvas.classList.toggle('transparent', S.transparent);
+  const seg = (id, v) => $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  seg('size-seg', S.size); seg('dir-mode', S.dirMode); seg('anim-mode', S.animMode);
+  $('png-hint').textContent = S.transparent ? '目前是透明背景，PNG 會是透明的。' : '要透明底可以打開「透明背景」。';
+  syncRecUI(); syncUndo();
+}
+
+// ═══ 自動存檔 ═══
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: 1, S, uidN, cells, img: srcData }));
+    const t = new Date();
+    $('save-status').textContent = `已自動存在這個瀏覽器 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  } catch (e) {
+    $('save-status').textContent = '圖片太大，瀏覽器存不下，重新整理後會回到範例圖。重要的版本請先匯出。';
+  }
+}
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
+
+async function init() {
+  $('size-seg').innerHTML = Object.entries(SIZES).map(([k, v]) => `<button data-v="${k}">${v[2]}</button>`).join('');
+  try { await document.fonts.load(`700 20px "IBM Plex Mono"`); await document.fonts.load(`500 20px "IBM Plex Mono"`); } catch (e) {}
+  const saved = load();
+  if (saved) { S = Object.assign(structuredClone(DEFAULT), saved.S); uidN = saved.uidN || 1; }
+  [S.w, S.h] = SIZES[S.size] || SIZES.ig;
+  if (saved?.img) {
+    try { src = toCanvas(await loadImg(saved.img)); srcData = saved.img; note('已載入上次的圖片。'); } catch (e) { src = null; }
+  }
+  if (!src) src = demoImage();
+  place(); buildMask();
+  if (saved && saved.cells) cells = saved.cells;
+  if (!saved || !cells.length) generate();
+  syncUI(); fit(); renderSel();
+  past = [JSON.stringify(cells)]; future = []; syncUndo();
+  setInterval(() => { if (changed) { changed = false; save(); } }, 1500);
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', fit);
+init();
+</script>
+</body>
+</html>
